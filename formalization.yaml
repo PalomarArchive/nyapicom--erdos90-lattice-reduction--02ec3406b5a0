@@ -1,0 +1,144 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Sawin's lattice reduction for unit distances (Erdős Problem 90)"
+  description: >-
+    A formal proof of Sawin's Lemma 2 (arXiv:2605.20579) in the form stated as
+    Erdos90.sawin_lattice_reduction in google-deepmind/formal-conjectures: an
+    additive subgroup of R^(2d) with minimum norm at least ρ > 0, an injective
+    additive map π to the plane and a finite set S of vectors of norm at most 1
+    whose images have length 1 give, for d ≥ 1 and R > 1, a nonempty finite set U in the plane with
+    #U ≤ (2R/ρ + 1)^(2d) and (1 - 1/R)^(2d) #S #U ≤ 2 u(U), where u(U) counts
+    unordered pairs of points of U at distance 1. This is the
+    geometry-of-numbers step of Sawin's explicit disproof of the Erdős unit
+    distance conjecture.
+  authors:
+    - "nyapicom"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "nyapicom"
+
+classification:
+  arxiv: ["math.CO", "math.MG"]
+  msc2020: ["52C10", "11H06"]
+
+sources:
+  - title: "An explicit lower bound for the unit distance problem"
+    authors:
+      - "Will Sawin"
+    type: "article"
+    location: "arXiv:2605.20579"
+    relationship: "formalizes"
+    note: >-
+      Lemma 2. The paper takes U = π(Λ ∩ B(w, R)) for a centre w found by
+      averaging over a fundamental domain of the lattice, where the expected
+      number of lattice points in B(w, r) is r^(2d) vol(B(0, 1))/covol(Λ); it
+      bounds #U by packing balls of radius ρ/2, and counts ordered pairs
+      (v, v + s). This proof uses the same set U, the same packing bound and the
+      same pair count, but finds the centre differently (see fidelity), and
+      was planned without reading the paper's proof.
+    author_endorsement: "not-contacted"
+  - title: "Erdős Problem #90"
+    type: "web page"
+    location: "https://www.erdosproblems.com/90"
+    relationship: "background"
+  - title: "formal-conjectures: Erdős Problem 90 (Erdos90.sawin_lattice_reduction)"
+    type: "formalization"
+    location: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/90.lean"
+    relationship: "background"
+    note: >-
+      Source of the formal statement. Its unitDistNum
+      (FormalConjecturesForMathlib/Geometry/Metric.lean) and the notation ℝ²
+      (FormalConjecturesForMathlib/Geometry/2d.lean) are repeated verbatim in
+      Challenge.lean.
+    license: "Apache-2.0"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures"
+    relationship: "builds-on"
+    note: >-
+      This development reuses the Lean statement Erdos90.sawin_lattice_reduction
+      and the definition unitDistNum, and supplies a proof of the statement.
+
+status:
+  scope: >-
+    The advertised statement is proved in full, as stated in Challenge.lean.
+    The hypothesis 1 ≤ d of the statement is not used by the proof.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5 (claude-opus-5-5)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Claude Code CLI with the Aquifer MCP server (search over stored Lean
+        results, elaboration of files against Lean 4 v4.36.0 + Mathlib, final
+        compile and axiom audit); the proof was split into sections each
+        filled by a subagent, with the parent session planning and checking.
+      cost:
+        wall_time: "under an hour of proving on 2026-12-16, plus packaging"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: >-
+        The human maintainer set the working method and the target-selection
+        rule and gave no mathematical guidance. Following the rule (the next
+        research-solved statement of formal-conjectures' Erdős problems with
+        no linked formal proof), the agent chose the target, planned the proof
+        without reading the paper's proof, wrote all Lean code and checked it.
+        The paper's proof was read afterwards to describe the relationship.
+  spend_usd: "subscription-based"
+  notes: >-
+    Produced while dogfooding Aquifer, a store of Lean-verified results for AI
+    provers. The packing and averaging lemmas were kept as reusable entries
+    there; this repository depends on Mathlib only. Basis for the human author
+    credit: nyapicom designed and directs Aquifer, the tool the agent used,
+    designed and directed the working method under which the proof was
+    produced (target-selection rule, the plan / subagent / check loop,
+    verification and review before submission), and decided to submit the
+    result. nyapicom did not plan the proof or write the Lean code; the proof
+    planning, all Lean code and its checking are the agent's.
+
+fidelity:
+  divergences: >-
+    None known in the statement, which matches formal-conjectures. Relative to
+    the paper's Lemma 2, the formal statement (from formal-conjectures) uses the
+    Euclidean norm on R^(2d) where the paper allows any norm, a subgroup with
+    minimum norm at least ρ where the paper takes a lattice and ρ its minimum,
+    and any finite set S of such vectors where the paper counts all of them.
+    The proof finds the centre by a different argument from the paper's: it
+    averages the counts over centres in a large Euclidean ball instead of a
+    fundamental domain, and argues by contradiction that if no centre kept the
+    volume ratio (1 - 1/R)^(2d) of its points, the counts in balls around 0
+    would grow geometrically, against the polynomial packing bound. This does
+    not use the covolume and also covers subgroups of lower rank.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    The statement was checked against formal-conjectures in Lean: a copy of
+    the definition unitDistNum of Challenge.lean, elaborated next to
+    formal-conjectures' Erdős 90 file, equals the original by rfl, and the
+    advertised statement with the copy is equal by rfl to the type of
+    Erdos90.sawin_lattice_reduction. This check was done outside this
+    repository, in the environment of formal-conjectures; Comparator checks
+    Challenge.lean against Solution.lean. No human mathematical review of the
+    proof has been done; Lean's kernel checks it.
+
+alignment:
+  namespace: "Erdos90Lattice"
+  statements:
+    - source: "Sawin, arXiv:2605.20579, Lemma 2 (Erdős Problem 90)"
+      lean: "Erdos90Lattice.sawin_lattice_reduction"
+      module: "Challenge"
+      status: "proved"
+      note: "Same statement as Erdos90.sawin_lattice_reduction in formal-conjectures."
+
+acknowledgements: >-
+  Mathlib; google-deepmind/formal-conjectures for the statement;
+  PalomarTemplate for the repository layout and checks.
